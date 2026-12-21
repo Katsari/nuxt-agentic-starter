@@ -1,0 +1,49 @@
+name: Bug Report
+description: Report a reproducible defect or regression
+title: '[Bug]: '
+labels: ['bug', 'triage']
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report an issue. Please provide clear reproduction steps.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A concise description of the bug and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `pnpm dev`
+        2. Navigate to `/`
+        3. Click "..."
+        4. Observe error in console
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Runtime, browser, OS, and deployment target.
+      value: |
+        - Node.js:
+        - pnpm:
+        - OS / Browser:
+        - Target (local dev / wrangler dev / Cloudflare Workers):
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      render: shell
+    validations:
+      required: false

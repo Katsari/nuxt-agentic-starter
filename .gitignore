@@ -1,0 +1,41 @@
+# Nuxt build / dev outputs
+.nuxt
+.output
+.nitro
+.cache
+.data
+.nuxtrc
+dist
+
+# Dependencies
+node_modules
+.pnpm-store
+
+# Cloudflare / Wrangler
+.wrangler
+.dev.vars
+.dev.vars.*
+worker-configuration.d.ts
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs & OS files
+logs
+*.log
+.DS_Store
+Thumbs.db
+
+# Coverage & Test artifacts
+coverage
+test-results
+playwright-report
+
+# Impeccable runtime & local-only files (keep config.json, design.json, surfaces/, live/config.json committed)
+.impeccable/config.local.json
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/snapshots/

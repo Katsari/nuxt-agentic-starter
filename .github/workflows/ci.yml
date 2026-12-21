@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, Typecheck, Test, Audit & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check setup wizard syntax
+        run: node --check scripts/setup.mjs
+
+      - name: Lint (ESLint + Vue a11y)
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level=high
+        continue-on-error: true
+
+      - name: Build production bundle
+        run: pnpm build
+
+      - name: Check performance invariants and write bundle summary
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          const pub = ".output/public";
+          const html = fs.readFileSync(path.join(pub, "index.html"), "utf8");
+          if (/fonts\.(googleapis|gstatic)\.com/.test(html)) {
+            throw new Error("External Google Fonts URL found in index.html");
+          }
+          if (/api\.iconify\.design/.test(html)) {
+            throw new Error("External Iconify API URL found in index.html");
+          }
+          for (const required of ["llms.txt", "llms-full.txt", "index.md", "sitemap.xml"]) {
+            if (!fs.existsSync(path.join(pub, required))) {
+              throw new Error(`Missing required generated file: ${required}`);
+            }
+          }
+          const hrefs = [...html.matchAll(/(?:href|src)="(\/_nuxt\/[^"]+)"/g)].map(m => m[1]);
+          const unique = [...new Set(hrefs)];
+          const sumBr = (ext) => unique
+            .filter(u => u.endsWith(ext))
+            .reduce((acc, u) => {
+              const br = path.join(pub, u + ".br");
+              const raw = path.join(pub, u);
+              return acc + (fs.existsSync(br) ? fs.statSync(br).size : fs.existsSync(raw) ? fs.statSync(raw).size : 0);
+            }, 0);
+          const jsKb = (sumBr(".js") / 1024).toFixed(1);
+          const cssKb = (sumBr(".css") / 1024).toFixed(1);
+          const preloadedFonts = (html.match(/rel="preload"[^>]*as="font"/g) || []).length;
+          const summary = [
+            "### Build & Performance Summary",
+            "| Check | Result |",
+            "| --- | --- |",
+            `| Entry JS (Brotli) | ${jsKb} KB |`,
+            `| Entry CSS (Brotli) | ${cssKb} KB |`,
+            `| Preloaded local fonts | ${preloadedFonts} |`,
+            "| External font/icon CDN calls | 0 |",
+            "| Agent discovery (`llms.txt`, `index.md`) | Verified |",
+          ].join("\n") + "\n";
+          if (process.env.GITHUB_STEP_SUMMARY) {
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          }
+          console.log(summary);
+          '

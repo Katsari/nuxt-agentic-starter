@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 5
+    groups:
+      nuxt-ecosystem:
+        patterns:
+          - 'nuxt*'
+          - '@nuxt/*'
+          - '@nuxtjs/*'
+          - '@unhead/*'
+      vue-and-pinia:
+        patterns:
+          - 'vue*'
+          - '@vue/*'
+          - '@vueuse/*'
+          - 'pinia*'
+          - '@pinia/*'
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 3

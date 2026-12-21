@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T19:30:00Z",
+  "title": "Design System: Nuxt Agentic Starter",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Pine Emerald",
+        "canonical": "#10b968",
+        "tonalRamp": ["#022c19", "#064e2e", "#065f37", "#047843", "#059652", "#10b968", "#4ade91", "#dcfce9"]
+      },
+      "surface-light": {
+        "role": "neutral",
+        "displayName": "Warm Stone",
+        "canonical": "#fafaf9",
+        "tonalRamp": ["#0c0a09", "#1c1917", "#292524", "#57534e", "#a8a29e", "#d6d3d1", "#f5f5f4", "#fafaf9"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Schibsted Grotesk Display",
+        "purpose": "Hero headlines and section titles."
+      },
+      "body": {
+        "displayName": "Schibsted Grotesk UI",
+        "purpose": "Navigation, controls, and readable body prose."
+      },
+      "label": {
+        "displayName": "IBM Plex Mono",
+        "purpose": "Status indicators, routes, commands, and tabular timestamps."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Calm, tactile transitions without bounce."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action control with pine-emerald fill and accessible focus ring.",
+      "html": "<button class=\"ds-btn-primary\">Ping /api/health</button>",
+      "css": ".ds-btn-primary { background: #10b968; color: #ffffff; border: 0; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: #059652; } .ds-btn-primary:focus-visible { outline: 2px solid #10b968; outline-offset: 2px; }"
+    },
+    {
+      "name": "Pillar Card",
+      "kind": "card",
+      "refersTo": "card-default",
+      "description": "Flat 1px hairline container using tonal elevation.",
+      "html": "<div class=\"ds-card\"><h3>Agent-Native by Default</h3><p>Auto-generated /llms.txt, .md twins, and Content-Signal headers.</p></div>",
+      "css": ".ds-card { background: #fafaf9; color: #1c1917; border: 1px solid #e7e5e4; border-radius: 12px; padding: 24px; transition: border-color 150ms ease; } .ds-card:hover { border-color: #a8a29e; } .ds-card h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; } .ds-card p { margin: 0; font-size: 14px; color: #57534e; line-height: 1.5; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Editorial Precision at the Edge",
+    "overview": "A restrained, calm, high-legibility starter visual system built on Nuxt UI v4 semantic tokens. Editorial display typography pairs with crisp geometric UI copy and tabular technical metadata.",
+    "keyCharacteristics": [
+      "Warm stone neutrals with a single restrained pine-emerald accent (#10b968).",
+      "Flat surfaces separated by crisp 1px hairlines rather than heavy drop shadows.",
+      "Full Light and Dark mode parity using Nuxt UI semantic tokens.",
+      "Zero third-party font or icon network requests on critical render."
+    ],
+    "rules": [
+      {
+        "name": "The Semantic Token Rule",
+        "body": "Never hardcode raw Tailwind grays in application components; always use Nuxt UI semantic tokens so Light/Dark themes and brand re-skinning stay automatic.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do use semantic Nuxt UI tokens across all components.",
+      "Do run $impeccable init and $impeccable shape to replace this starter system with your product's own visual world.",
+      "Do keep prefers-reduced-motion respected on every CSS, motion-v, and v-auto-animate transition."
+    ],
+    "donts": [
+      "Don't load fonts or icon sets from external CDNs at runtime; keep @nuxt/fonts and @iconify-json/ci bundled locally.",
+      "Don't mix unstyled raw colors with Nuxt UI theme tokens.",
+      "Don't ship CLS-inducing elements without reserved dimensions or ClientOnly fallback sizing."
+    ]
+  }
+}

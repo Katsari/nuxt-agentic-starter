@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nuxt-agentic-starter",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+  // Uncomment bindings as needed (run `pnpm cf:typegen` after editing):
+  // "kv_namespaces": [
+  //   { "binding": "KV", "id": "your-kv-namespace-id" }
+  // ],
+  // "d1_databases": [
+  //   { "binding": "DB", "database_name": "app-db", "database_id": "your-d1-database-id" }
+  // ],
+  // "r2_buckets": [
+  //   { "binding": "STORAGE", "bucket_name": "app-storage" }
+  // ]
+}

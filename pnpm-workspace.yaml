@@ -1,0 +1,12 @@
+allowBuilds:
+  '@parcel/watcher': true
+  '@takumi-rs/core': true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  vue-demi: true
+  workerd: true
+
+# Expose the nuxt-seo-utils CLI bin shipped via @nuxtjs/seo for `pnpm icons:generate`
+publicHoistPattern:
+  - nuxt-seo-utils

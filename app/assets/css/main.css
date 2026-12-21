@@ -1,0 +1,238 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme static {
+  --font-display: 'Schibsted Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-pine-50: #effaf4;
+  --color-pine-100: #d9f2e4;
+  --color-pine-200: #b5e4cb;
+  --color-pine-300: #82cfa9;
+  --color-pine-400: #4db383;
+  --color-pine-500: #239262;
+  --color-pine-600: #16754e;
+  --color-pine-700: #125d40;
+  --color-pine-800: #114a34;
+  --color-pine-900: #0f3d2c;
+  --color-pine-950: #072219;
+}
+
+@layer theme {
+  /* Archival Paper (Light): borderless tonal tinting with calm reading contrast */
+  :root,
+  .light {
+    --surface-bg: #faf9f5;
+    --surface-card: #ffffff;
+    --surface-subtle: #f1efe9;
+    --surface-hover: #e8e5dd;
+    --surface-rule: rgba(28, 29, 32, 0.09);
+
+    --ink-primary: #1c1d20;
+    --ink-muted: #52565e;
+
+    --accent-solid: #16754e;
+    --accent-soft: #e4f3eb;
+    --accent-ink: #11583b;
+
+    --shadow-pill: 0 1px 2px rgba(24, 25, 27, 0.08), 0 0 0 1px rgba(24, 25, 27, 0.04);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+    --ui-radius: 0.625rem;
+    --ui-header-height: 3.5rem;
+    --ui-bg: var(--surface-bg);
+    --ui-bg-muted: var(--surface-subtle);
+    --ui-bg-elevated: var(--surface-subtle);
+    --ui-text: var(--ink-primary);
+    --ui-text-highlighted: var(--ink-primary);
+    --ui-text-muted: var(--ink-muted);
+    --ui-border: var(--surface-rule);
+    --ui-border-muted: var(--surface-rule);
+
+    color-scheme: light;
+  }
+
+  /* Carbon Matte (Dark): deep charcoal ground with tinted pine accents */
+  .dark {
+    --surface-bg: #0e1013;
+    --surface-card: #16191f;
+    --surface-subtle: #1b1f27;
+    --surface-hover: #242933;
+    --surface-rule: rgba(255, 255, 255, 0.08);
+
+    --ink-primary: #f1f2f4;
+    --ink-muted: #9da4b0;
+
+    --accent-solid: #4db383;
+    --accent-soft: #132b22;
+    --accent-ink: #82cfa9;
+
+    --shadow-pill: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+    --ui-bg: var(--surface-bg);
+    --ui-bg-muted: var(--surface-subtle);
+    --ui-bg-elevated: var(--surface-subtle);
+    --ui-text: var(--ink-primary);
+    --ui-text-highlighted: var(--ink-primary);
+    --ui-text-muted: var(--ink-muted);
+    --ui-border: var(--surface-rule);
+    --ui-border-muted: var(--surface-rule);
+
+    color-scheme: dark;
+  }
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--surface-bg);
+  color: var(--ink-primary);
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--surface-bg);
+  color: var(--ink-primary);
+  caret-color: var(--accent-solid);
+  overflow-x: clip;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+a,
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--ink-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-solid);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-tint {
+  background-color: var(--surface-subtle);
+  border-radius: 14px;
+  transition: background-color 160ms var(--ease-out-expo);
+}
+
+.surface-accent {
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+  border-radius: 10px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 60;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--ui-radius);
+  background: var(--ink-primary);
+  color: var(--surface-bg);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Smooth icon swap for theme and status controls */
+.icon-swap-enter-active,
+.icon-swap-leave-active {
+  transition: opacity 120ms var(--ease-out-expo), transform 140ms var(--ease-out-expo);
+}
+
+.icon-swap-enter-from {
+  opacity: 0;
+  transform: scale(0.78) rotate(-18deg);
+}
+
+.icon-swap-leave-to {
+  opacity: 0;
+  transform: scale(0.78) rotate(18deg);
+}
+
+/* Subtle content reveal for tab panel switches */
+.panel-fade-enter-active,
+.panel-fade-leave-active {
+  transition: opacity 150ms var(--ease-out-expo), transform 180ms var(--ease-out-expo);
+}
+
+.panel-fade-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.panel-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-2px);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--surface-rule);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
