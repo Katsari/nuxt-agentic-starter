@@ -79,11 +79,8 @@ export default defineNuxtConfig({
   routeRules: {
     '/': { prerender: true },
     '/api/**': { prerender: false },
-    '/_nuxt/**': {
-      headers: {
-        'cache-control': 'public, max-age=31536000, immutable',
-      },
-    },
+    // Static asset cache headers live in public/_headers so Cloudflare serves /_nuxt/*
+    // directly from Static Assets without adding /_nuxt/* to assets.run_worker_first.
   },
 
   experimental: {
@@ -127,7 +124,8 @@ export default defineNuxtConfig({
   telemetry: false,
 
   aiReady: {
-    contentNegotiation: true,
+    // Serve prerendered pages as unlimited Cloudflare Static Assets; set true to negotiate Accept: text/markdown in the Worker.
+    contentNegotiation: false,
     contentSignal: {
       search: true,
       aiInput: true,

@@ -61,3 +61,4 @@ Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` after non-trivi
 - Keep Google Fonts (`@nuxt/fonts`) and Coolicons (`@iconify-json/ci`, `fallbackToApi: false`) bundled locally. Never add runtime requests to `fonts.googleapis.com` or `api.iconify.design`.
 - Keep `/api/**` excluded from prerendering so API routes run on Cloudflare Workers.
 - Follow `.agents/skills/clear-writing-kit/SKILL.md` for all prose, docs, UI copy, and code comments.
+- Use Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`) without AI attribution, and follow `.github/ISSUE_TEMPLATE/` and `.github/PULL_REQUEST_TEMPLATE.md` when opening issues or pull requests.

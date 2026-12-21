@@ -59,7 +59,7 @@ Avoid hand-rolling utilities or state layers that this template already configur
 
 - **Core:** Nuxt 4.7+ (`app/`, `server/`, `shared/`), Vue 3 (`<script setup lang="ts">`, `propsDestructure`), explicit component imports (`components: { dirs: [] }` + `vue/no-undef-components`), TypeScript, Node 26 LTS, and `pnpm`
 - **UI, fonts, and icons:** `@nuxt/ui` v4 with built-in Light/Dark mode, Tailwind CSS v4 semantic tokens, locally bundled Coolicons (`@iconify-json/ci`, zero runtime icon API calls), self-hosted preloaded Google Fonts (`Schibsted Grotesk` and `IBM Plex Mono` via `@nuxt/fonts`), and `nuxt-seo-utils` icon generation
-- **Agent discovery and SEO:** `@nuxtjs/seo` v6 with `nuxt-ai-ready` (`/llms.txt`, `/llms-full.txt`, `.md` page twins, `Accept: text/markdown` negotiation, `Content-Signal` in `robots.txt`, `/.well-known/agent-skills/`), Sitemap (`zeroRuntime`), Schema.org, and Takumi OG images (`@takumi-rs/core` for build prerendering, `@takumi-rs/wasm` for Workers runtime)
+- **Agent discovery and SEO:** `@nuxtjs/seo` v6 with `nuxt-ai-ready` (`/llms.txt`, `/llms-full.txt`, `.md` page twins, optional `Accept: text/markdown` negotiation, `Content-Signal` in `robots.txt`, `/.well-known/agent-skills/`), Sitemap (`zeroRuntime`), Schema.org, and Takumi OG images (`@takumi-rs/core` for build prerendering, `@takumi-rs/wasm` for Workers runtime)
 - **State, queries, and validation:** `@pinia/nuxt`, `pinia-plugin-persistedstate` (SSR-safe cookies), `@pinia/colada-nuxt` (with root `colada.options.ts` and `@pinia/colada-devtools` in Nuxt DevTools 4), and `zod`
 - **Logging and observability:** `evlog` wide-event logging scoped to `/api/**` (single-line JSON in production or with `EVLOG_JSON=1`, PII redaction, `client: false`), Workers Observability traces enabled in `wrangler.jsonc`, and optional cookieless Cloudflare Web Analytics via `@nuxt/scripts` (`NUXT_PUBLIC_CF_ANALYTICS_TOKEN`)
 - **Security and performance:** `nuxt-security` tuned for Cloudflare Workers (with LAN-friendly HTTP defaults in dev), `@nuxt/image` (`avif` and `webp`), `@nuxt/scripts`, `@nuxt/devtools`, `@nuxt/hints` (development only), interaction-based link prefetching, immutable `/_nuxt/**` caching, and Brotli/Gzip compression
@@ -115,7 +115,7 @@ Add these in **GitHub Settings → Secrets and variables → Actions**:
 ### Built-in discovery (`nuxt-ai-ready`)
 
 - `/llms.txt` and `/llms-full.txt` generated from prerendered pages
-- A `.md` twin for every page (such as `/index.md`) and `Accept: text/markdown` negotiation
+- A prerendered `.md` twin for every page (such as `/index.md`), served as a free static asset (`aiReady.contentNegotiation: false` by default; set `true` to negotiate `Accept: text/markdown` in the Worker)
 - `Content-Signal: search=yes, ai-input=yes, ai-train=no` in `/robots.txt`
 - Any `SKILL.md` placed in `public/skills/<name>/SKILL.md` is served at `/.well-known/agent-skills/`
 

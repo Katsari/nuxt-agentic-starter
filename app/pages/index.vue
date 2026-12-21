@@ -60,7 +60,7 @@ const agentRoutes = [
   },
   {
     path: '/index.md',
-    purpose: 'Clean Markdown twin returned on Accept: text/markdown',
+    purpose: 'Prerendered Markdown twin of the home page',
   },
   {
     path: '/robots.txt',
