@@ -23,8 +23,9 @@ Opinionated Nuxt 4 template targeting Cloudflare Workers (`node >= 26`, `pnpm >=
 ## Commands
 
 ```bash
-pnpm setup          # Rename project, pick deploy mode, install optional packs
+pnpm setup          # Rename project, pick deploy and release options, install optional packs
 pnpm icons:generate # Build favicon.ico, apple-touch-icon, and PNGs from public/logo.svg
+pnpm changelog      # Regenerate CHANGELOG.md from Conventional Commits via git-cliff
 pnpm dev            # Local dev server with @nuxt/hints (EVLOG_JSON=1 for JSON logs)
 pnpm lint           # ESLint with Vue a11y and TypeScript rules
 pnpm typecheck      # Nuxt and vue-tsc type check

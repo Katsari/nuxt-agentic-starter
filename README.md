@@ -65,7 +65,7 @@ Avoid hand-rolling utilities or state layers that this template already configur
 - **Security and performance:** `nuxt-security` tuned for Cloudflare Workers (with LAN-friendly HTTP defaults in dev), `@nuxt/image` (`avif` and `webp`), `@nuxt/scripts`, `@nuxt/devtools`, `@nuxt/hints` (development only), interaction-based link prefetching, immutable `/_nuxt/**` caching, and Brotli/Gzip compression
 - **Motion and utilities:** `motion-v`, `@formkit/auto-animate`, `@vueuse/nuxt`, `es-toolkit`, and `date-fns`. Unused functions tree-shake to 0 KB
 - **Agent workflow:** concise `AGENTS.md` with on-demand `docs/ARCHITECTURE.md`, `PRODUCT.md`, `DESIGN.md` with `.impeccable/` sidecar, bundled `.agents/skills/` (`nuxt`, `nuxt-ui`, `web-perf`, `frameworks-on-cloudflare`, `clear-writing-kit`), and `@tanstack/intent`
-- **CI/CD and quality gates:** GitHub Actions CI (`node --check`, ESLint with `eslint-plugin-vuejs-accessibility`, strict Vue/TS rules, `typecheck`, Vitest, `pnpm audit`, build, zero-CDN perf check, and PR bundle summary), Cloudflare Workers deployment, Dependabot, YAML Issue Forms, lean PR template, `CONTRIBUTING.md`, `SECURITY.md`, and MIT License
+- **CI/CD and quality gates:** GitHub Actions CI (`node --check`, ESLint with `eslint-plugin-vuejs-accessibility`, strict Vue/TS rules, `typecheck`, Vitest, `pnpm audit`, build, zero-CDN perf check, and PR bundle summary), Cloudflare Workers deployment, optional `git-cliff` GitHub Releases (`.github/workflows/release.yml` + `cliff.toml`), Dependabot, YAML Issue Forms, lean PR template, `CONTRIBUTING.md`, `SECURITY.md`, and MIT License
 
 ## Scripts
 
@@ -73,6 +73,7 @@ Avoid hand-rolling utilities or state layers that this template already configur
 | --- | --- |
 | `pnpm setup` | Run the interactive project and package wizard (supports `--dry-run`) |
 | `pnpm icons:generate` | Generate `favicon.ico`, `apple-touch-icon.png`, and PNG icons from `public/logo.svg` |
+| `pnpm changelog` | Update `CHANGELOG.md` from Conventional Commits using `git-cliff` and `cliff.toml` |
 | `pnpm dev` | Start the local Nuxt dev server with `@nuxt/devtools` and `@nuxt/hints` |
 | `pnpm lint` / `pnpm lint:fix` | Run ESLint with Vue accessibility and TypeScript rules |
 | `pnpm typecheck` | Run Nuxt and `vue-tsc` type checking |

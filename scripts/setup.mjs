@@ -90,14 +90,39 @@ function replaceInFile(relPath, replacements) {
   }
 }
 
-function updatePackageJson(slug, description) {
+function updatePackageJson(slug, description, includeReleases) {
   const pkgPath = resolve(ROOT, 'package.json')
   if (!existsSync(pkgPath)) return
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
   pkg.name = slug
   pkg.description = description
+  if (!includeReleases && pkg.scripts && 'changelog' in pkg.scripts) {
+    delete pkg.scripts.changelog
+  }
   if (!IS_DRY_RUN) {
     writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8')
+  }
+}
+
+function createStarterChangelog(title) {
+  const changelogPath = resolve(ROOT, 'CHANGELOG.md')
+  if (existsSync(changelogPath) || IS_DRY_RUN) return
+  const content = `# Changelog
+
+All notable changes to ${title} are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and ${title} follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+`
+  writeFileSync(changelogPath, content, 'utf8')
+}
+
+function removeFileIfExists(relPath) {
+  const fullPath = resolve(ROOT, relPath)
+  if (existsSync(fullPath) && !IS_DRY_RUN) {
+    rmSync(fullPath)
   }
 }
 
@@ -313,6 +338,12 @@ async function main() {
   })
   exitOnCancel(deployMethod)
 
+  const includeReleases = await p.confirm({
+    message: 'Include automated GitHub Releases and changelog (git-cliff)?',
+    initialValue: true,
+  })
+  exitOnCancel(includeReleases)
+
   const selectedPacks = await p.multiselect({
     message: 'Install optional feature packs (optional)',
     options: OPTIONAL_PACKS.map(pack => ({
@@ -344,6 +375,7 @@ async function main() {
       `${pc.dim('Title:')}       ${title}`,
       `${pc.dim('URL:')}         ${siteUrl}`,
       `${pc.dim('Deploy:')}      ${deployMethod === 'dashboard' ? 'Cloudflare Dashboard (removes deploy.yml)' : 'GitHub Actions (.github/workflows/deploy.yml)'}`,
+      `${pc.dim('Releases:')}    ${includeReleases ? 'git-cliff + .github/workflows/release.yml + CHANGELOG.md' : 'none (removes cliff.toml and release.yml)'}`,
       `${pc.dim('Add packs:')}   ${selectedPacks.length > 0 ? selectedPacks.join(', ') : 'none'}`,
       `${pc.dim('Remove:')}      ${packagesToRemove.length > 0 ? packagesToRemove.join(', ') : 'none'}`,
     ].join('\n'),
@@ -373,6 +405,7 @@ async function main() {
   for (const file of [
     'wrangler.jsonc',
     'nuxt.config.ts',
+    'cliff.toml',
     'app/components/layout/AppHeader.vue',
     'app/composables/useAppSeo.ts',
     'app/components/OgImage/Default.takumi.vue',
@@ -388,7 +421,7 @@ async function main() {
     replaceInFile(file, sharedReplacements)
   }
 
-  updatePackageJson(slug, description)
+  updatePackageJson(slug, description, includeReleases)
   updateSiteDescription(description)
   replaceInFile('LICENSE', [
     ['2026 <Your Name>', `${year} ${author}`],
@@ -396,10 +429,16 @@ async function main() {
   ])
 
   if (deployMethod === 'dashboard') {
-    const deployWorkflow = resolve(ROOT, '.github/workflows/deploy.yml')
-    if (existsSync(deployWorkflow) && !IS_DRY_RUN) {
-      rmSync(deployWorkflow)
-    }
+    removeFileIfExists('.github/workflows/deploy.yml')
+  }
+
+  if (includeReleases) {
+    createStarterChangelog(title)
+  }
+  else {
+    removeFileIfExists('cliff.toml')
+    removeFileIfExists('.github/workflows/release.yml')
+    removeFileIfExists('CHANGELOG.md')
   }
 
   spinner.stop('Project metadata updated')
