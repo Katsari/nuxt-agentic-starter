@@ -45,8 +45,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check setup wizard syntax
-        run: node --check scripts/setup.mjs
+      - name: Check setup scripts syntax
+        run: |
+          node --check scripts/setup.mjs
+          node --check scripts/sync-skills.mjs
 
       - name: Lint (ESLint + Vue a11y)
         run: pnpm lint

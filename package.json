@@ -12,6 +12,7 @@
   },
   "scripts": {
     "setup": "node scripts/setup.mjs",
+    "skills:sync": "node scripts/sync-skills.mjs",
     "icons:generate": "nuxt-seo-utils icons --source logo.svg",
     "changelog": "pnpm dlx git-cliff -o CHANGELOG.md",
     "dev": "nuxt dev",

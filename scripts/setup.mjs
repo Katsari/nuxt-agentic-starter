@@ -4,6 +4,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import * as p from '@clack/prompts'
 import pc from 'picocolors'
+import { syncSkills } from './sync-skills.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const IS_DRY_RUN = process.argv.includes('--dry-run')
@@ -359,6 +360,12 @@ async function main() {
   })
   exitOnCancel(includeReleases)
 
+  const installAgentSkills = await p.confirm({
+    message: 'Install latest agent skills into .agents/skills/ (Nuxt, Nuxt UI, Pinia, Cloudflare, writing)?',
+    initialValue: true,
+  })
+  exitOnCancel(installAgentSkills)
+
   const selectedPacks = await p.multiselect({
     message: 'Install optional feature packs (optional)',
     options: OPTIONAL_PACKS.map(pack => ({
@@ -391,6 +398,7 @@ async function main() {
       `${pc.dim('URL:')}         ${siteUrl}`,
       `${pc.dim('Deploy:')}      ${deployMethod === 'dashboard' ? 'Cloudflare Dashboard (removes deploy.yml)' : 'GitHub Actions (.github/workflows/deploy.yml)'}`,
       `${pc.dim('Releases:')}    ${includeReleases ? 'git-cliff + .github/workflows/release.yml + CHANGELOG.md' : 'none (removes cliff.toml and release.yml)'}`,
+      `${pc.dim('Skills:')}      ${installAgentSkills ? 'install latest into .agents/skills/' : 'skip (run pnpm skills:sync later)'}`,
       `${pc.dim('Add packs:')}   ${selectedPacks.length > 0 ? selectedPacks.join(', ') : 'none'}`,
       `${pc.dim('Remove:')}      ${packagesToRemove.length > 0 ? packagesToRemove.join(', ') : 'none'}`,
     ].join('\n'),
@@ -507,6 +515,18 @@ async function main() {
     catch (error) {
       spinner.stop('Package removal failed', 1)
       throw error
+    }
+  }
+
+  if (installAgentSkills) {
+    spinner.start('Installing latest agent skills into .agents/skills/')
+    try {
+      syncSkills({ cwd: ROOT, dryRun: IS_DRY_RUN, stdio: 'pipe' })
+      spinner.stop('Agent skills installed')
+    }
+    catch (error) {
+      spinner.stop('Agent skill installation failed (run pnpm skills:sync to retry)', 1)
+      p.log.warn(error instanceof Error ? error.message : String(error))
     }
   }
 

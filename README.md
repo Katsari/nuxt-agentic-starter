@@ -42,7 +42,7 @@ Skip wiring the same Nuxt foundation on every project. This template ships with 
 - 🤖 **Agent discovery + SEO (`@nuxtjs/seo` v6):** `/llms.txt`, `/llms-full.txt`, `.md` page twins, `Content-Signal` in `robots.txt`, `/.well-known/agent-skills/`, zero-runtime Sitemap, and Takumi OG images.
 - 📊 **Structured logging + analytics:** `evlog` wide-event JSON logs on `/api/**` (with PII redaction and `client: false`), Workers Observability traces, and optional cookieless Cloudflare Web Analytics via `@nuxt/scripts`.
 - 🛡️ **Security + preview protection:** `nuxt-security` tuned for Cloudflare Workers, plus automatic `noindex` on preview deployments (`NUXT_PUBLIC_APP_ENV=preview`).
-- ✅ **Testing + CI/CD gates:** Vitest unit and Nuxt runtime tests (`mountSuspended`, `registerEndpoint`), Playwright + Axe WCAG 2.2 AA browser E2E reference tests, GitHub Actions CI (semantic PR titles, ESLint + Vue a11y, typecheck, bundle summary, zero-CDN check), grouped Dependabot PRs, optional `git-cliff` Releases, and bundled `.agents/skills/` + `@tanstack/intent`.
+- ✅ **Testing + CI/CD gates:** Vitest unit and Nuxt runtime tests (`mountSuspended`, `registerEndpoint`), Playwright + Axe WCAG 2.2 AA browser E2E reference tests, GitHub Actions CI (semantic PR titles, ESLint + Vue a11y, typecheck, bundle summary, zero-CDN check), grouped Dependabot PRs, optional `git-cliff` Releases, and dynamic latest skills (`pnpm skills:sync` + `@tanstack/intent`).
 
 ## Quick start
 
@@ -73,6 +73,7 @@ After `pnpm setup`, finish these four steps before building feature pages:
 | Command | Purpose |
 | --- | --- |
 | `pnpm setup` | Run the interactive project and package wizard (supports `--dry-run`) |
+| `pnpm skills:sync` | Install or update the latest project agent skills into `.agents/skills/` |
 | `pnpm icons:generate` | Generate `favicon.ico`, `apple-touch-icon.png`, and PNG icons from `public/logo.svg` |
 | `pnpm changelog` | Update `CHANGELOG.md` from Conventional Commits using `git-cliff` and `cliff.toml` |
 | `pnpm dev` | Start the local Nuxt dev server with `@nuxt/devtools` and `@nuxt/hints` |
@@ -137,6 +138,7 @@ Add these in **GitHub Settings -> Secrets and variables -> Actions**:
 ### Agent discovery and skills
 
 - **Built-in discovery (`nuxt-ai-ready`):** `/llms.txt`, `/llms-full.txt`, prerendered `.md` twins (set `aiReady.contentNegotiation: true` if you want `Accept: text/markdown` negotiation in the Worker), `Content-Signal` in `/robots.txt`, and `/.well-known/agent-skills/` from `public/skills/<name>/SKILL.md`.
+- **Latest upstream skills (`pnpm skills:sync`):** `pnpm setup` (or `pnpm skills:sync` anytime later) installs the latest `nuxt`, `nuxt-ui`, `pinia`, `vue-best-practices`, `vue-testing-best-practices`, `frameworks-on-cloudflare`, `web-perf`, and `clear-writing-kit` skills into `.agents/skills/`, plus matching skills (`comark`, `nuxt-content`, `nuxt-i18n`) when those packs are installed.
 - **Package-matched skills:** run `pnpm exec intent list` and `pnpm exec intent load <pkg>#<skill>` via `@tanstack/intent`, or discover community skills with `npx skilld`.
 
 ### Optional add-on packs (available in `pnpm setup`)

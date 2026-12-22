@@ -33,6 +33,9 @@ coverage
 test-results
 playwright-report
 
+# Agent skills (synced on demand via `pnpm skills:sync` or `pnpm setup`)
+.agents/skills/
+
 # Impeccable runtime & local-only files (keep config.json, design.json, surfaces/, live/config.json committed)
 .impeccable/config.local.json
 .impeccable/questions/

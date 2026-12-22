@@ -14,7 +14,7 @@ Opinionated Nuxt 4 template targeting Cloudflare Workers (`node >= 26`, `pnpm >=
 
 ## Starting a new app from this template
 
-1. Run `pnpm install` and `pnpm setup` to rename the repo, set the Worker name and URL, pick Cloudflare Dashboard or GitHub Actions deploy, and install or remove optional packs.
+1. Run `pnpm install` and `pnpm setup` to rename the repo, set the Worker name and URL, pick Cloudflare Dashboard or GitHub Actions deploy, install the latest agent skills into `.agents/skills/`, and configure optional packs.
 2. Run `$impeccable init` and `$impeccable shape` to replace starter `PRODUCT.md` and `DESIGN.md` with the real product and visual system.
 3. Update `public/logo.svg` and `app/components/AppLogo.vue` to match `DESIGN.md`, copy `public/logo.svg` to `public/favicon.svg`, and run `pnpm icons:generate`.
 4. Replace `app/pages/index.vue` and `app/components/OgImage/Default.takumi.vue` with your app's real pages and social card.
@@ -23,7 +23,8 @@ Opinionated Nuxt 4 template targeting Cloudflare Workers (`node >= 26`, `pnpm >=
 ## Commands
 
 ```bash
-pnpm setup          # Rename project, pick deploy and release options, install optional packs
+pnpm setup          # Rename project, pick deploy/release options, sync latest skills
+pnpm skills:sync    # Install or update latest agent skills into .agents/skills/
 pnpm icons:generate # Build favicon.ico, apple-touch-icon, and PNGs from public/logo.svg
 pnpm changelog      # Regenerate CHANGELOG.md from Conventional Commits via git-cliff
 pnpm dev            # Local dev server with @nuxt/hints (EVLOG_JSON=1 for JSON logs)
@@ -56,7 +57,7 @@ Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` after non-trivi
 - **Directory boundaries, state rules, and `nuxt-ai-ready`:** [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)
 - **Visual tokens, typography, and layout rules:** [DESIGN.md](./DESIGN.md) and [PRODUCT.md](./PRODUCT.md)
 - **Deployment and optional add-on packs:** [README.md](./README.md)
-- **Local skills in `.agents/skills/`:** `nuxt`, `nuxt-ui`, `web-perf`, `frameworks-on-cloudflare`, and `clear-writing-kit`
+- **Project agent skills (`.agents/skills/`):** run `pnpm skills:sync` (or `pnpm setup`) to install the latest `nuxt`, `nuxt-ui`, `pinia`, `vue-best-practices`, `vue-testing-best-practices`, `frameworks-on-cloudflare`, `web-perf`, and `clear-writing-kit` skills.
 
 ## Core invariants
 
