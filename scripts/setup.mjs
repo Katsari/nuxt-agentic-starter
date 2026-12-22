@@ -50,6 +50,14 @@ const OPTIONAL_PACKS = [
     devDeps: [],
     nuxtModules: ['@nuxtjs/i18n'],
   },
+  {
+    value: 'ui-sdk-uispace',
+    label: 'UI SDK + uispace (beta)',
+    hint: '@ui-sdk/core, @ui-sdk/vue, @uispace/core, @uispace/theme, animejs (headless behaviors + motion registry)',
+    deps: ['@ui-sdk/core', '@ui-sdk/vue', '@uispace/core', '@uispace/theme', 'animejs'],
+    devDeps: [],
+    nuxtModules: [],
+  },
 ]
 
 const REMOVABLE_EXTRAS = [
@@ -169,6 +177,94 @@ function addNuxtModules(modulesToAdd) {
   }
   if (!IS_DRY_RUN) {
     writeFileSync(configPath, content, 'utf8')
+  }
+}
+
+function setupUiSpacePack() {
+  if (IS_DRY_RUN) return
+
+  const componentsConfigPath = resolve(ROOT, 'components.json')
+  if (existsSync(componentsConfigPath)) {
+    const existing = JSON.parse(readFileSync(componentsConfigPath, 'utf8'))
+    existing.registries = {
+      ...existing.registries,
+      '@uispace': 'https://uispace.dev/r/shadcn-vue/{name}.json',
+    }
+    writeFileSync(componentsConfigPath, `${JSON.stringify(existing, null, 2)}\n`, 'utf8')
+  }
+  else {
+    const componentsConfig = {
+      $schema: 'https://shadcn-vue.com/schema.json',
+      style: 'new-york',
+      typescript: true,
+      tailwind: {
+        config: '',
+        css: 'app/assets/css/main.css',
+        baseColor: 'neutral',
+        cssVariables: true,
+      },
+      aliases: {
+        components: '~/components',
+        utils: '~/utils',
+        ui: '~/components/ui',
+        lib: '~/utils',
+        composables: '~/composables',
+      },
+      registries: {
+        '@uispace': 'https://uispace.dev/r/shadcn-vue/{name}.json',
+      },
+    }
+    writeFileSync(componentsConfigPath, `${JSON.stringify(componentsConfig, null, 2)}\n`, 'utf8')
+  }
+
+  // Keep @uispace/theme overrides in a dedicated unlayered file so removing uispace stays clean.
+  const bridgeCssPath = resolve(ROOT, 'app/assets/css/uispace.css')
+  if (!existsSync(bridgeCssPath)) {
+    const bridgeCss = `/* Bridge app design tokens and Nuxt Color Mode (.light / .dark) into @uispace/theme.
+   Unlayered rules beat @layer uispace without !important, keeping Nuxt UI and uispace aligned.
+   Remove this import and @import "@uispace/theme" in main.css to style [data-slot] manually. */
+:root,
+.light {
+  color-scheme: light;
+  --ui-primary: var(--accent-solid);
+  --ui-primary-foreground: #ffffff;
+  --ui-background: var(--surface-bg);
+  --ui-foreground: var(--ink-primary);
+  --ui-muted: var(--surface-subtle);
+  --ui-muted-foreground: var(--ink-muted);
+  --ui-border: var(--surface-rule);
+  --ui-radius: 0.625rem;
+  --ui-font-sans: var(--font-sans);
+}
+
+.dark {
+  color-scheme: dark;
+  --ui-primary: var(--accent-solid);
+  --ui-primary-foreground: var(--surface-bg);
+  --ui-background: var(--surface-bg);
+  --ui-foreground: var(--ink-primary);
+  --ui-muted: var(--surface-subtle);
+  --ui-muted-foreground: var(--ink-muted);
+  --ui-border: var(--surface-rule);
+}
+`
+    writeFileSync(bridgeCssPath, bridgeCss, 'utf8')
+  }
+
+  const mainCssPath = resolve(ROOT, 'app/assets/css/main.css')
+  if (existsSync(mainCssPath)) {
+    let css = readFileSync(mainCssPath, 'utf8')
+    const layerDecl = '@layer theme, base, uispace-helpers, ui-sdk, uispace, components, utilities;'
+    if (!css.includes('uispace-helpers')) {
+      css = `${layerDecl}\n${css}`
+    }
+    if (!css.includes('@import "@uispace/theme";')) {
+      css = css.replace(
+        '@import "@nuxt/ui";\n',
+        '@import "@nuxt/ui";\n@import "@uispace/theme";\n@import "./uispace.css";\n',
+      )
+    }
+    writeFileSync(mainCssPath, css, 'utf8')
   }
 }
 
@@ -489,6 +585,9 @@ async function main() {
       if (deps.length > 0) runPnpm(['add', ...deps])
       if (devDeps.length > 0) runPnpm(['add', '-D', ...devDeps])
       addNuxtModules(nuxtModules)
+      if (selectedPacks.includes('ui-sdk-uispace')) {
+        setupUiSpacePack()
+      }
       spinner.stop('Optional packs installed and registered')
     }
     catch (error) {
@@ -530,20 +629,25 @@ async function main() {
     }
   }
 
-  const deployHint = deployMethod === 'dashboard'
-    ? `${pc.cyan('5.')} Connect Git in CF:    ${pc.bold('Workers & Pages -> Import repo')} ${pc.dim('(NODE_VERSION=26, NUXT_APP_SECRET)')}`
-    : `${pc.cyan('5.')} Set GitHub secrets:   ${pc.bold('CLOUDFLARE_API_TOKEN')}, ${pc.bold('CLOUDFLARE_ACCOUNT_ID')}, ${pc.bold('NUXT_APP_SECRET')}`
+  const deployStep = deployMethod === 'dashboard'
+    ? `Connect Git in CF:    ${pc.bold('Workers & Pages -> Import repo')} ${pc.dim('(NODE_VERSION=26, NUXT_APP_SECRET)')}`
+    : `Set GitHub secrets:   ${pc.bold('CLOUDFLARE_API_TOKEN')}, ${pc.bold('CLOUDFLARE_ACCOUNT_ID')}, ${pc.bold('NUXT_APP_SECRET')}`
 
-  const nextSteps = [
-    `${pc.cyan('1.')} Define product/UI:    ${pc.bold('$impeccable init')} and ${pc.bold('$impeccable shape')}`,
-    `${pc.cyan('2.')} Brand logo and icons: edit ${pc.bold('public/logo.svg')}, copy to ${pc.bold('public/favicon.svg')}, run ${pc.bold('pnpm icons:generate')}`,
-    `${pc.cyan('3.')} Start dev server:     ${pc.bold('pnpm dev')}`,
-    `${pc.cyan('4.')} Run quality gates:    ${pc.bold('pnpm lint && pnpm typecheck && pnpm test && pnpm build')}`,
-    deployHint,
+  const rawSteps = [
+    `Define product/UI:    ${pc.bold('$impeccable init')} and ${pc.bold('$impeccable shape')}`,
+    `Brand logo and icons: edit ${pc.bold('public/logo.svg')}, copy to ${pc.bold('public/favicon.svg')}, run ${pc.bold('pnpm icons:generate')}`,
+    `Start dev server:     ${pc.bold('pnpm dev')}`,
+    `Run quality gates:    ${pc.bold('pnpm lint && pnpm typecheck && pnpm test && pnpm build')}`,
+    deployStep,
   ]
-  if (!removePlaywright) {
-    nextSteps.push(`${pc.cyan('6.')} Browser E2E + Axe:    ${pc.bold('pnpm exec playwright install chromium')} then ${pc.bold('pnpm test:e2e')}`)
+  if (selectedPacks.includes('ui-sdk-uispace')) {
+    rawSteps.push(`Add uispace pieces:   ${pc.bold('pnpm dlx shadcn-vue@latest add @uispace/<name>')} ${pc.dim('(optional MCP: https://uispace.dev/mcp)')}`)
   }
+  if (!removePlaywright) {
+    rawSteps.push(`Browser E2E + Axe:    ${pc.bold('pnpm exec playwright install chromium')} then ${pc.bold('pnpm test:e2e')}`)
+  }
+
+  const nextSteps = rawSteps.map((step, index) => `${pc.cyan(`${index + 1}.`)} ${step}`)
 
   p.note(nextSteps.join('\n'), 'Next steps')
 

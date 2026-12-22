@@ -25,6 +25,8 @@ const OPTIONAL_PACKAGE_SKILLS = [
   { dep: '@comark/nuxt', source: 'onmax/nuxt-skills', skill: 'comark' },
   { dep: '@nuxt/content', source: 'onmax/nuxt-skills', skill: 'nuxt-content' },
   { dep: '@nuxtjs/i18n', source: 'onmax/nuxt-skills', skill: 'nuxt-i18n' },
+  { dep: '@ui-sdk/vue', source: 'vercel-labs/ui', skill: 'ui-sdk' },
+  { dep: '@uispace/core', source: 'zernonia/uispace', skill: 'uispace' },
 ]
 
 function detectInstalledDeps(cwd) {

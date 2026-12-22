@@ -138,7 +138,7 @@ Add these in **GitHub Settings -> Secrets and variables -> Actions**:
 ### Agent discovery and skills
 
 - **Built-in discovery (`nuxt-ai-ready`):** `/llms.txt`, `/llms-full.txt`, prerendered `.md` twins (set `aiReady.contentNegotiation: true` if you want `Accept: text/markdown` negotiation in the Worker), `Content-Signal` in `/robots.txt`, and `/.well-known/agent-skills/` from `public/skills/<name>/SKILL.md`.
-- **Latest upstream skills (`pnpm skills:sync`):** `pnpm setup` (or `pnpm skills:sync` anytime later) installs the latest `nuxt`, `nuxt-ui`, `pinia`, `vue-best-practices`, `vue-testing-best-practices`, `frameworks-on-cloudflare`, `web-perf`, and `clear-writing-kit` skills into `.agents/skills/`, plus matching skills (`comark`, `nuxt-content`, `nuxt-i18n`) when those packs are installed.
+- **Latest upstream skills (`pnpm skills:sync`):** `pnpm setup` (or `pnpm skills:sync` anytime later) installs the latest `nuxt`, `nuxt-ui`, `pinia`, `vue-best-practices`, `vue-testing-best-practices`, `frameworks-on-cloudflare`, `web-perf`, and `clear-writing-kit` skills into `.agents/skills/`, plus matching skills (`comark`, `nuxt-content`, `nuxt-i18n`, `ui-sdk`, `uispace`) when those packs are installed.
 - **Package-matched skills:** run `pnpm exec intent list` and `pnpm exec intent load <pkg>#<skill>` via `@tanstack/intent`, or discover community skills with `npx skilld`.
 
 ### Optional add-on packs (available in `pnpm setup`)
@@ -147,6 +147,7 @@ Add these in **GitHub Settings -> Secrets and variables -> Actions**:
 - **MCP server (`/mcp`) + WebMCP:** `pnpm add @nuxtjs/mcp-toolkit`
 - **Data visualization + interactive controls:** `pnpm add d3-scale d3-hierarchy d3-shape tweakpane lenis`
 - **Nuxt Content v3 / i18n / Auth:** `pnpm add @nuxt/content`, `pnpm add @nuxtjs/i18n`, or `pnpm add nuxt-auth-utils`
+- **UI SDK + uispace (beta, alongside Nuxt UI):** `pnpm add @ui-sdk/core @ui-sdk/vue @uispace/core @uispace/theme animejs`. `pnpm setup` writes `components.json` with the `@uispace` Vue registry, declares the Tailwind v4 cascade layers in `app/assets/css/main.css`, adds `app/assets/css/uispace.css` to keep Nuxt UI and `uispace` tokens and Light/Dark mode aligned, and syncs the `ui-sdk` and `uispace` agent skills. Add components with `pnpm dlx shadcn-vue@latest add @uispace/<name>` (optional remote MCP: `https://uispace.dev/mcp`).
 
 </details>
 
