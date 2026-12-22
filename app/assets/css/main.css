@@ -41,6 +41,8 @@
 
     --ui-radius: 0.625rem;
     --ui-header-height: 3.5rem;
+    /* Use pine-600 (#16754e) for >= 4.5:1 WCAG AA contrast on white primary button labels. */
+    --ui-primary: var(--color-pine-600);
     --ui-bg: var(--surface-bg);
     --ui-bg-muted: var(--surface-subtle);
     --ui-bg-elevated: var(--surface-subtle);
@@ -70,6 +72,7 @@
 
     --shadow-pill: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
 
+    --ui-primary: var(--color-pine-400);
     --ui-bg: var(--surface-bg);
     --ui-bg-muted: var(--surface-subtle);
     --ui-bg-elevated: var(--surface-subtle);
