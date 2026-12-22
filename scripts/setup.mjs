@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import * as p from '@clack/prompts'
 import pc from 'picocolors'
@@ -9,6 +9,14 @@ const ROOT = resolve(import.meta.dirname, '..')
 const IS_DRY_RUN = process.argv.includes('--dry-run')
 
 const OPTIONAL_PACKS = [
+  {
+    value: 'playwright-e2e',
+    label: 'Playwright E2E and Axe accessibility',
+    hint: '@playwright/test, @axe-core/playwright (real browser and runtime a11y tests)',
+    deps: [],
+    devDeps: ['@playwright/test', '@axe-core/playwright'],
+    nuxtModules: [],
+  },
   {
     value: 'ai-streaming',
     label: 'AI streaming',
@@ -90,7 +98,7 @@ function replaceInFile(relPath, replacements) {
   }
 }
 
-function updatePackageJson(slug, description, includeReleases) {
+function updatePackageJson(slug, description, includeReleases, includePlaywright) {
   const pkgPath = resolve(ROOT, 'package.json')
   if (!existsSync(pkgPath)) return
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
@@ -99,8 +107,79 @@ function updatePackageJson(slug, description, includeReleases) {
   if (!includeReleases && pkg.scripts && 'changelog' in pkg.scripts) {
     delete pkg.scripts.changelog
   }
+  if (includePlaywright && pkg.scripts) {
+    pkg.scripts['test:e2e'] = 'playwright test'
+  }
   if (!IS_DRY_RUN) {
     writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8')
+  }
+}
+
+function scaffoldPlaywrightE2e() {
+  if (IS_DRY_RUN) return
+  const configPath = resolve(ROOT, 'playwright.config.ts')
+  if (!existsSync(configPath)) {
+    const configContent = `import { defineConfig, devices } from '@playwright/test'
+
+export default defineConfig({
+  testDir: './tests/e2e',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 2 : 0,
+  reporter: process.env.CI ? 'github' : 'list',
+  use: {
+    baseURL: 'http://127.0.0.1:3000',
+    trace: 'on-first-retry',
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
+  webServer: {
+    command: 'pnpm dev --port 3000',
+    url: 'http://127.0.0.1:3000',
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+  },
+})
+`
+    writeFileSync(configPath, configContent, 'utf8')
+  }
+
+  const e2eDir = resolve(ROOT, 'tests/e2e')
+  mkdirSync(e2eDir, { recursive: true })
+  const testPath = resolve(e2eDir, 'home.spec.ts')
+  if (!existsSync(testPath)) {
+    const testContent = `import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+test('home page renders without console errors or critical accessibility violations', async ({ page }) => {
+  const pageErrors: string[] = []
+  page.on('pageerror', err => pageErrors.push(err.message))
+
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  const a11yResults = await new AxeBuilder({ page }).analyze()
+  const serious = a11yResults.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')
+
+  expect(pageErrors).toEqual([])
+  expect(serious).toEqual([])
+})
+`
+    writeFileSync(testPath, testContent, 'utf8')
+  }
+}
+
+function stripStarterPreviewFromReadme() {
+  const readmePath = resolve(ROOT, 'README.md')
+  if (!existsSync(readmePath) || IS_DRY_RUN) return
+  const content = readFileSync(readmePath, 'utf8')
+  const updated = content.replace(/\n?<!-- starter-preview:start -->[\s\S]*?<!-- starter-preview:end -->\n?/, '\n')
+  if (updated !== content) {
+    writeFileSync(readmePath, updated, 'utf8')
   }
 }
 
@@ -421,7 +500,9 @@ async function main() {
     replaceInFile(file, sharedReplacements)
   }
 
-  updatePackageJson(slug, description, includeReleases)
+  const includePlaywright = selectedPacks.includes('playwright-e2e')
+
+  updatePackageJson(slug, description, includeReleases, includePlaywright)
   updateSiteDescription(description)
   replaceInFile('LICENSE', [
     ['2026 <Your Name>', `${year} ${author}`],
@@ -444,6 +525,11 @@ async function main() {
   // Remove starter-only preview images when initializing a new project.
   removeFileIfExists('docs/screenshots')
   removeFileIfExists('docs/social-preview.png')
+  stripStarterPreviewFromReadme()
+
+  if (includePlaywright) {
+    scaffoldPlaywrightE2e()
+  }
 
   spinner.stop('Project metadata updated')
 
@@ -488,16 +574,18 @@ async function main() {
     ? `${pc.cyan('5.')} Connect Git in CF:    ${pc.bold('Workers & Pages -> Import repo')} ${pc.dim('(NODE_VERSION=26, NUXT_APP_SECRET)')}`
     : `${pc.cyan('5.')} Set GitHub secrets:   ${pc.bold('CLOUDFLARE_API_TOKEN')}, ${pc.bold('CLOUDFLARE_ACCOUNT_ID')}, ${pc.bold('NUXT_APP_SECRET')}`
 
-  p.note(
-    [
-      `${pc.cyan('1.')} Define product/UI:    ${pc.bold('$impeccable init')} and ${pc.bold('$impeccable shape')}`,
-      `${pc.cyan('2.')} Brand logo and icons: edit ${pc.bold('public/logo.svg')}, copy to ${pc.bold('public/favicon.svg')}, run ${pc.bold('pnpm icons:generate')}`,
-      `${pc.cyan('3.')} Start dev server:     ${pc.bold('pnpm dev')}`,
-      `${pc.cyan('4.')} Run quality gates:    ${pc.bold('pnpm lint && pnpm typecheck && pnpm test && pnpm build')}`,
-      deployHint,
-    ].join('\n'),
-    'Next steps',
-  )
+  const nextSteps = [
+    `${pc.cyan('1.')} Define product/UI:    ${pc.bold('$impeccable init')} and ${pc.bold('$impeccable shape')}`,
+    `${pc.cyan('2.')} Brand logo and icons: edit ${pc.bold('public/logo.svg')}, copy to ${pc.bold('public/favicon.svg')}, run ${pc.bold('pnpm icons:generate')}`,
+    `${pc.cyan('3.')} Start dev server:     ${pc.bold('pnpm dev')}`,
+    `${pc.cyan('4.')} Run quality gates:    ${pc.bold('pnpm lint && pnpm typecheck && pnpm test && pnpm build')}`,
+    deployHint,
+  ]
+  if (includePlaywright) {
+    nextSteps.push(`${pc.cyan('6.')} Install E2E browser:  ${pc.bold('pnpm exec playwright install chromium')} then ${pc.bold('pnpm test:e2e')}`)
+  }
+
+  p.note(nextSteps.join('\n'), 'Next steps')
 
   p.outro(
     IS_DRY_RUN
