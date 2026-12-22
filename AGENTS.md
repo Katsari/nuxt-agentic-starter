@@ -29,7 +29,8 @@ pnpm changelog      # Regenerate CHANGELOG.md from Conventional Commits via git-
 pnpm dev            # Local dev server with @nuxt/hints (EVLOG_JSON=1 for JSON logs)
 pnpm lint           # ESLint with Vue a11y and TypeScript rules
 pnpm typecheck      # Nuxt and vue-tsc type check
-pnpm test           # Vitest unit and Nuxt suites
+pnpm test           # Vitest unit (Node) and Nuxt runtime suites
+pnpm test:e2e       # Playwright desktop/mobile E2E and WCAG Axe audits
 pnpm build          # Production Cloudflare Workers build
 pnpm cf:preview     # Build and run locally on workerd via Wrangler
 ```
@@ -48,6 +49,7 @@ Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` after non-trivi
 | Browser and DOM helpers | Auto-imported `@vueuse/nuxt` composables (`useClipboard`, `useResizeObserver`, etc.) |
 | Data and date helpers | `es-toolkit` and `date-fns` (`shared/utils/format.ts`) |
 | Icons, fonts, and motion | Coolicons (`i-ci-*`), `@nuxt/fonts` in `nuxt.config.ts`, `v-auto-animate`, or `motion-v` |
+| Unit, component, and E2E tests | Vitest `tests/unit/` (Node), `tests/nuxt/` (`mountSuspended` + `registerEndpoint`), and Playwright + Axe `tests/e2e/` |
 
 ## Read on demand
 

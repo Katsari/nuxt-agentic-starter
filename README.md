@@ -42,7 +42,7 @@ Skip wiring the same Nuxt foundation on every project. This template ships with 
 - 🤖 **Agent discovery + SEO (`@nuxtjs/seo` v6):** `/llms.txt`, `/llms-full.txt`, `.md` page twins, `Content-Signal` in `robots.txt`, `/.well-known/agent-skills/`, zero-runtime Sitemap, and Takumi OG images.
 - 📊 **Structured logging + analytics:** `evlog` wide-event JSON logs on `/api/**` (with PII redaction and `client: false`), Workers Observability traces, and optional cookieless Cloudflare Web Analytics via `@nuxt/scripts`.
 - 🛡️ **Security + preview protection:** `nuxt-security` tuned for Cloudflare Workers, plus automatic `noindex` on preview deployments (`NUXT_PUBLIC_APP_ENV=preview`).
-- ✅ **CI/CD + quality gates:** GitHub Actions CI (semantic PR titles, ESLint + Vue a11y, typecheck, Vitest, bundle summary, zero-CDN check), grouped Dependabot PRs, optional `git-cliff` Releases, and bundled `.agents/skills/` + `@tanstack/intent`.
+- ✅ **Testing + CI/CD gates:** Vitest unit and Nuxt runtime tests (`mountSuspended`, `registerEndpoint`), Playwright + Axe WCAG 2.2 AA browser E2E reference tests, GitHub Actions CI (semantic PR titles, ESLint + Vue a11y, typecheck, bundle summary, zero-CDN check), grouped Dependabot PRs, optional `git-cliff` Releases, and bundled `.agents/skills/` + `@tanstack/intent`.
 
 ## Quick start
 
@@ -78,7 +78,8 @@ After `pnpm setup`, finish these four steps before building feature pages:
 | `pnpm dev` | Start the local Nuxt dev server with `@nuxt/devtools` and `@nuxt/hints` |
 | `pnpm lint` / `pnpm lint:fix` | Run ESLint with Vue accessibility and TypeScript rules |
 | `pnpm typecheck` | Run Nuxt and `vue-tsc` type checking |
-| `pnpm test` / `pnpm test:watch` | Run Vitest unit and `@nuxt/test-utils` suites |
+| `pnpm test` / `pnpm test:watch` | Run Vitest unit (Node) and `@nuxt/test-utils` suites |
+| `pnpm test:e2e` / `pnpm test:e2e:workers` | Run Playwright desktop/mobile E2E and Axe WCAG tests (dev or `workerd` build) |
 | `pnpm build` | Build the production Cloudflare Workers bundle |
 | `pnpm cf:preview` | Build and run locally on `workerd` via Wrangler |
 | `pnpm cf:typegen` | Generate Cloudflare Workers binding types |
@@ -140,7 +141,6 @@ Add these in **GitHub Settings -> Secrets and variables -> Actions**:
 
 ### Optional add-on packs (available in `pnpm setup`)
 
-- **Playwright E2E + Axe accessibility:** `pnpm add -D @playwright/test @axe-core/playwright` (scaffolds `playwright.config.ts` and `tests/e2e/home.spec.ts`)
 - **AI chat + streaming Markdown:** `pnpm add ai @ai-sdk/vue @comark/nuxt shiki`
 - **MCP server (`/mcp`) + WebMCP:** `pnpm add @nuxtjs/mcp-toolkit`
 - **Data visualization + interactive controls:** `pnpm add d3-scale d3-hierarchy d3-shape tweakpane lenis`

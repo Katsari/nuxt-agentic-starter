@@ -41,3 +41,11 @@ Pick one tool by scope:
 - For visitor analytics (page views, routes, countries, devices, and real-user Core Web Vitals) on both static and SSR routes, set `NUXT_PUBLIC_CF_ANALYTICS_TOKEN` to enable Cloudflare Web Analytics via `@nuxt/scripts`, or turn on automatic beacon injection in Cloudflare Dashboard for proxied custom domains.
 - Place public agent skills under `public/skills/<name>/SKILL.md` to expose them at `/.well-known/agent-skills/`.
 - Before shipping major UI changes, preview a production build (`pnpm cf:preview`) and audit Core Web Vitals, network requests, and accessibility with `.agents/skills/web-perf/SKILL.md`.
+
+## Testing strategy
+
+Follow the three reference layers in `tests/`:
+
+- **Pure unit tests (`tests/unit/*.test.ts`):** run in the `node` Vitest project (`tests/unit/format.test.ts`). Use for pure `shared/` utilities without booting Nuxt.
+- **Nuxt runtime tests (`tests/nuxt/*.test.ts`):** run in the `nuxt` Vitest project. Reset shared Pinia/Nuxt state in `beforeEach` (`tests/nuxt/appStore.test.ts`), mount Nuxt-dependent components with `mountSuspended` (`tests/nuxt/SlidingTabs.test.ts`), and stub server routes with `registerEndpoint` (`tests/nuxt/health.test.ts`).
+- **Browser E2E and accessibility (`tests/e2e/*.spec.ts`):** run with `@playwright/test` and `@axe-core/playwright` (`tests/e2e/home.spec.ts`) across Desktop Chrome and Pixel 7. Query elements with user-facing semantic locators (`getByRole`, `getByLabel`), use web-first assertions (`await expect(...).toBeVisible()`), and run WCAG 2.1/2.2 AA Axe scans in Light and Dark modes. Run `pnpm exec playwright install chromium` once locally before `pnpm test:e2e`, or run `pnpm test:e2e:workers` after `pnpm build` to test the real Cloudflare Workers bundle.
