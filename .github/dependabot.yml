@@ -13,6 +13,9 @@ updates:
           - '@nuxt/*'
           - '@nuxtjs/*'
           - '@unhead/*'
+        update-types:
+          - 'minor'
+          - 'patch'
       vue-and-pinia:
         patterns:
           - 'vue*'
@@ -20,6 +23,15 @@ updates:
           - '@vueuse/*'
           - 'pinia*'
           - '@pinia/*'
+        update-types:
+          - 'minor'
+          - 'patch'
+      minor-and-patch:
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
 
   - package-ecosystem: 'github-actions'
     directory: '/'
@@ -27,3 +39,10 @@ updates:
       interval: 'weekly'
       day: 'monday'
     open-pull-requests-limit: 3
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'

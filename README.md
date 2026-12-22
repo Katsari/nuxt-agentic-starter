@@ -1,11 +1,18 @@
 # Nuxt Agentic Starter
 
+[![CI](https://github.com/Katsari/nuxt-agentic-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/Katsari/nuxt-agentic-starter/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-10b968.svg)
 ![Node.js 26 LTS](https://img.shields.io/badge/Node.js-26_LTS-339933.svg)
 ![Nuxt 4](https://img.shields.io/badge/Nuxt-4-00DC82.svg)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020.svg)
 
 An opinionated Nuxt 4 template for Cloudflare Workers built for fast page loads, strict linting, and AI coding agents. It ships with Nuxt UI v4, self-hosted preloaded Google Fonts, local Coolicons, an automated logo and favicon pipeline, Pinia with Colada, structured JSON logging with `evlog`, full SEO with `llms.txt`, and an interactive setup wizard.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/preview-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/preview-light.png" />
+  <img alt="Nuxt Agentic Starter preview in Light and Dark mode" src="./docs/screenshots/preview-light.png" width="100%" />
+</picture>
 
 ## Why
 
@@ -65,7 +72,7 @@ Avoid hand-rolling utilities or state layers that this template already configur
 - **Security and performance:** `nuxt-security` tuned for Cloudflare Workers (with LAN-friendly HTTP defaults in dev), `@nuxt/image` (`avif` and `webp`), `@nuxt/scripts`, `@nuxt/devtools`, `@nuxt/hints` (development only), interaction-based link prefetching, immutable `/_nuxt/**` caching, and Brotli/Gzip compression
 - **Motion and utilities:** `motion-v`, `@formkit/auto-animate`, `@vueuse/nuxt`, `es-toolkit`, and `date-fns`. Unused functions tree-shake to 0 KB
 - **Agent workflow:** concise `AGENTS.md` with on-demand `docs/ARCHITECTURE.md`, `PRODUCT.md`, `DESIGN.md` with `.impeccable/` sidecar, bundled `.agents/skills/` (`nuxt`, `nuxt-ui`, `web-perf`, `frameworks-on-cloudflare`, `clear-writing-kit`), and `@tanstack/intent`
-- **CI/CD and quality gates:** GitHub Actions CI (`node --check`, ESLint with `eslint-plugin-vuejs-accessibility`, strict Vue/TS rules, `typecheck`, Vitest, `pnpm audit`, build, zero-CDN perf check, and PR bundle summary), Cloudflare Workers deployment, optional `git-cliff` GitHub Releases (`.github/workflows/release.yml` + `cliff.toml`), Dependabot, YAML Issue Forms, lean PR template, `CONTRIBUTING.md`, `SECURITY.md`, and MIT License
+- **CI/CD and quality gates:** GitHub Actions CI (`node --check`, Conventional Commit PR title check, ESLint with `eslint-plugin-vuejs-accessibility`, strict Vue/TS rules, `typecheck`, Vitest, `pnpm audit`, build, zero-CDN perf check, and PR bundle summary), Cloudflare Workers deployment, optional `git-cliff` GitHub Releases (`.github/workflows/release.yml` + `cliff.toml`), grouped Dependabot updates, YAML Issue Forms, lean PR template, `CONTRIBUTING.md`, `SECURITY.md`, and MIT License
 
 ## Scripts
 
@@ -95,7 +102,7 @@ Best when you want zero secrets to manage and automatic Preview URLs on every pu
 2. Select your repository and set:
    - **Build command:** `pnpm build`
    - **Deploy command:** `pnpm exec wrangler deploy`
-   - **Build environment variables:** `NODE_VERSION=26`, `NUXT_APP_SECRET` (`openssl rand -base64 32`), and optionally `NUXT_PUBLIC_SITE_URL=https://your-domain.com`
+   - **Build environment variables:** `NODE_VERSION=26`, `NUXT_APP_SECRET` (`openssl rand -base64 32`), `NUXT_PUBLIC_APP_ENV=production` on production (`preview` on Preview builds so `@nuxtjs/robots` serves `noindex`), and optionally `NUXT_PUBLIC_SITE_URL=https://your-domain.com`
 3. Delete `.github/workflows/deploy.yml` (or choose Dashboard in `pnpm setup`) and keep `.github/workflows/ci.yml` for pull request checks.
 
 ### Option B: GitHub Actions (`.github/workflows/deploy.yml`)

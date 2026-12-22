@@ -65,6 +65,8 @@ export default defineNuxtConfig({
     name: 'Nuxt Agentic Starter',
     description: 'Opinionated Nuxt 4 starter template for Cloudflare Workers with local fonts and icons, structured JSON logging, and built-in agent discovery.',
     defaultLocale: 'en',
+    // Set NUXT_PUBLIC_APP_ENV=preview on Cloudflare Preview deployments so @nuxtjs/robots outputs noindex.
+    env: process.env.NUXT_SITE_ENV || process.env.NUXT_PUBLIC_APP_ENV || process.env.NODE_ENV || 'production',
   },
 
   runtimeConfig: {

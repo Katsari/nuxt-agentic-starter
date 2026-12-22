@@ -36,6 +36,7 @@ Pick one tool by scope:
 ## Performance and agent discoverability
 
 - Keep immutable `/_nuxt/*` caching in `public/_headers` rather than `routeRules` so Cloudflare serves static bundles directly without routing `/_nuxt/*` through `assets.run_worker_first`.
+- `site.env` reads `NUXT_SITE_ENV || NUXT_PUBLIC_APP_ENV || NODE_ENV`. Set `NUXT_PUBLIC_APP_ENV=preview` on Cloudflare Preview deployments so `@nuxtjs/robots` outputs `noindex` and blocks search engines from indexing preview URLs.
 - `aiReady.contentNegotiation` defaults to `false` so prerendered HTML pages, `/llms.txt`, `/llms-full.txt`, and `.md` twins serve as unlimited Cloudflare Static Assets without consuming Worker invocations. Set it to `true` in `nuxt.config.ts` if you want `/` to answer `Accept: text/markdown` directly in the Worker.
 - For visitor analytics (page views, routes, countries, devices, and real-user Core Web Vitals) on both static and SSR routes, set `NUXT_PUBLIC_CF_ANALYTICS_TOKEN` to enable Cloudflare Web Analytics via `@nuxt/scripts`, or turn on automatic beacon injection in Cloudflare Dashboard for proxied custom domains.
 - Place public agent skills under `public/skills/<name>/SKILL.md` to expose them at `/.well-known/agent-skills/`.

@@ -122,7 +122,7 @@ and ${title} follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 function removeFileIfExists(relPath) {
   const fullPath = resolve(ROOT, relPath)
   if (existsSync(fullPath) && !IS_DRY_RUN) {
-    rmSync(fullPath)
+    rmSync(fullPath, { recursive: true, force: true })
   }
 }
 
@@ -440,6 +440,10 @@ async function main() {
     removeFileIfExists('.github/workflows/release.yml')
     removeFileIfExists('CHANGELOG.md')
   }
+
+  // Remove starter-only preview images when initializing a new project.
+  removeFileIfExists('docs/screenshots')
+  removeFileIfExists('docs/social-preview.png')
 
   spinner.stop('Project metadata updated')
 
