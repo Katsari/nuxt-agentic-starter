@@ -1,10 +1,12 @@
 <script setup lang="ts" generic="T extends string">
 import { UIcon } from '#components'
+import Keycap from '~/components/ui/Keycap.vue'
 
 export interface SlidingTabOption<V extends string = string> {
   value: V
   label: string
   icon?: string
+  shortcut?: string
 }
 
 const props = withDefaults(defineProps<{
@@ -81,7 +83,7 @@ watch(() => [modelValue.value, props.options], () => nextTick(measure), { deep: 
       v-if="pill.ready"
       aria-hidden="true"
       class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-[8px] bg-[var(--surface-card)]"
-      style="box-shadow: var(--shadow-pill); transition: transform 220ms var(--ease-out-expo), width 220ms var(--ease-out-expo);"
+      style="box-shadow: var(--shadow-pill); transition: transform var(--spring-snappy-duration) var(--spring-snappy), width var(--spring-snappy-duration) var(--spring-snappy);"
       :style="{
         transform: `translateX(${pill.left}px)`,
         width: `${pill.width}px`,
@@ -113,6 +115,12 @@ watch(() => [modelValue.value, props.options], () => nextTick(measure), { deep: 
         aria-hidden="true"
       />
       <span>{{ option.label }}</span>
+      <Keycap
+        v-if="option.shortcut"
+        class="hidden sm:inline-flex ms-0.5 opacity-80"
+      >
+        {{ option.shortcut }}
+      </Keycap>
     </button>
   </div>
 </template>
