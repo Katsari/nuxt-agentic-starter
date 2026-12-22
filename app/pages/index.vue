@@ -151,8 +151,8 @@ whenever(() => Boolean(keys.r?.value) && !isTyping.value, () => {
   <UContainer class="max-w-4xl py-10 sm:py-16 lg:py-20 space-y-12 sm:space-y-16">
     <!-- Band 1: Hero (swap copy and CTAs for your product) -->
     <section class="space-y-6">
-      <h1 class="font-display font-semibold text-[clamp(2.25rem,5.5vw,3.5rem)] leading-[1.08] tracking-[-0.03em] text-[var(--ink-primary)] max-w-[20ch]">
-        Ship <span class="text-[var(--accent-solid)]">readable</span> Nuxt 4 apps to the edge.
+      <h1 class="font-display font-semibold text-[clamp(2.25rem,5.5vw,3.5rem)] leading-[1.08] tracking-[-0.03em] text-[var(--ink-primary)] max-w-[16ch]">
+        The <span class="text-[var(--accent-solid)]">agent-ready</span> Nuxt&nbsp;4 starter.
       </h1>
 
       <p class="text-[15px] sm:text-[17px] leading-[1.65] text-[var(--ink-muted)] max-w-[60ch]">

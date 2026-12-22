@@ -35,7 +35,7 @@ Skip wiring the same Nuxt foundation on every project. This template ships with 
 
 ## Features
 
-- ⚡ **Cloudflare Workers hybrid ready:** Prerendered static routes (`/` and `.md` twins) serve as unlimited Static Assets while `/api/**` runs on Nitro at the edge.
+- ⚡ **Cloudflare Workers hybrid ready:** Prerendered static routes (`/` and `.md` twins) serve as unlimited Static Assets while `/api/**` runs on Cloudflare Workers via Nitro.
 - 🎨 **Nuxt UI v4 + Light/Dark tokens:** Semantic Tailwind CSS v4 tokens, locally bundled Coolicons (`@iconify-json/ci`), self-hosted preloaded Google Fonts (`Schibsted Grotesk` + `IBM Plex Mono`), and automated favicon generation (`pnpm icons:generate`).
 - 🧭 **Explicit component imports:** `components: { dirs: [] }` with ESLint `vue/no-undef-components` keeps every template dependency visible for humans and agents.
 - 🗄️ **Pinia + Pinia Colada + Zod:** SSR-safe cookie-persisted Setup Stores, deduplicated async queries with DevTools, and shared client/server validation.
@@ -100,7 +100,7 @@ After `pnpm setup`, finish these four steps before building feature pages:
 | Structured server logging | `useLogger(event)` from `evlog` (pretty in dev, single-line JSON in prod or with `EVLOG_JSON=1`) | `server/api/health.get.ts` |
 | Browser and DOM composables | Auto-imported `@vueuse/nuxt` (`useClipboard`, `useResizeObserver`, etc.) | `app/components/ui/SlidingTabs.vue`, `app/pages/index.vue` |
 | Data and date helpers | `es-toolkit` and `date-fns` | `shared/utils/format.ts` |
-| UI primitives and theming | `@nuxt/ui` v4 semantic tokens, `<UHeader>`, `<UColorModeButton>`, `<UMain>`, `<UFooter>`, and `SlidingTabs` (imported explicitly) | `app/app.config.ts`, `app/components/layout/` |
+| UI primitives and theming | `@nuxt/ui` v4 semantic tokens, `<UHeader>`, `<UColorModeButton>`, `<UMain>`, `<UFooter>`, plus `SlidingTabs`, `NumberTicker`, `CodePreview`, and `Keycap` (imported explicitly) | `app/app.config.ts`, `app/components/ui/` |
 | Icons, fonts, and motion | Local Coolicons (`i-ci-*`), `@nuxt/fonts` in `nuxt.config.ts`, `v-auto-animate`, or `motion-v` | `nuxt.config.ts`, `app/plugins/auto-animate.ts` |
 | Brand icons and favicons | `public/logo.svg` + `pnpm icons:generate` (`nuxt-seo-utils` + `sharp`) | `public/logo.svg`, `app/components/AppLogo.vue` |
 
